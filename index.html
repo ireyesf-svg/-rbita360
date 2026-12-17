@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AETHER // Visor Espacial VR 360°</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- VISOR PRINCIPAL 360° -->
+  <div id="viewer-container">
+    <!-- Vista Estándar / Ojo Izquierdo en modo VR -->
+    <div id="pano-left" class="pano-pane"></div>
+    <!-- Divisor central en Modo VR -->
+    <div id="vr-divider"></div>
+    <!-- Ojo Derecho (Solo visible en Modo VR) -->
+    <div id="pano-right" class="pano-pane"></div>
+  </div>
+
+  <!-- OVERLAY SUTIL DE HUD ESPACIAL -->
+  <div class="hud-vignette"></div>
+  <div class="hud-reticle" id="hud-reticle" aria-hidden="true"></div>
+
+  <!-- BARRA SUPERIOR: Buscador, Viaje Aleatorio y Categorías -->
+  <header class="hud-top">
+    <div class="brand-badge">
+      <span class="pulse-dot"></span>
+      <span class="brand-title">AETHER</span>
+      <span class="brand-sub">VR-360</span>
+    </div>
+
+    <div class="search-cluster">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Buscar museo, playa, monumento o ciudad..."
+          autocomplete="off"
+        />
+        <div id="autocomplete-list" class="autocomplete-list hidden"></div>
+      </div>
+
+      <button id="btn-random" class="hud-btn accent-btn" title="Teletransportar a un destino aleatorio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="16 3 21 3 21 8"></polyline>
+          <line x1="4" y1="20" x2="21" y2="3"></line>
+          <polyline points="21 16 21 21 16 21"></polyline>
+          <line x1="15" y1="15" x2="21" y2="21"></line>
+          <line x1="4" y1="4" x2="9" y2="9"></line>
+        </svg>
+        <span>Viaje Aleatorio</span>
+      </button>
+
+      <button id="btn-settings" class="hud-btn icon-only" title="Configurar API Keys (Google Maps & Gemini)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="categories-bar" aria-label="Categorías rápidas">
+      <button class="cat-chip" data-category="museos">Museos</button>
+      <button class="cat-chip" data-category="historia">Historia</button>
+      <button class="cat-chip" data-category="playas">Playas</button>
+      <button class="cat-chip" data-category="maravillas">Maravillas</button>
+    </nav>
+  </header>
+
+  <!-- PANEL LATERAL OCULTABLE: Guía Turístico Inteligente con Gemini -->
+  <aside id="guide-panel" class="guide-panel">
+    <button id="btn-toggle-guide" class="guide-toggle" title="Mostrar / Ocultar Guía IA">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <div class="guide-header">
+      <div class="ai-badge">
+        <span class="sparkle">✦</span> GUÍA IA GEMINI
+      </div>
+      <h2 id="place-title">Machu Picchu</h2>
+      <p id="place-coords" class="coords-text">-13.1631°, -72.5450°</p>
+      <div class="env-tag-row">
+        <span id="env-badge" class="env-badge">ENTORNO: MONTAÑA / BOSQUE</span>
+      </div>
+    </div>
+
+    <div class="guide-content">
+      <div id="guide-loading" class="guide-loading hidden">
+        <div class="scanner-line"></div>
+        <span>Analizando destino con Gemini...</span>
+      </div>
+
+      <section class="guide-section">
+        <h3>RESEÑA HISTÓRICA</h3>
+        <p id="guide-history">
+          Ciudadela inca del siglo XV ubicada en lo alto de los Andes peruanos. Construida durante el reinado del emperador Pachacútec, es una obra maestra de la ingeniería en piedra seca que se integra en perfecta armonía con la montaña.
+        </p>
+      </section>
+
+      <section class="guide-section">
+        <h3>3 DATOS FASCINANTES</h3>
+        <ul id="guide-facts" class="facts-list">
+          <li>Las piedras encajan tan exactamente sin mortero que ni siquiera una hoja de papel cabe entre ellas.</li>
+          <li>Se cree que más del 60% de la construcción total está bajo tierra en forma de sistemas de drenaje.</li>
+          <li>El Intihuatana funcionaba como un reloj astronómico capaz de predecir con exactitud los solsticios.</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="guide-footer">
+      <button id="btn-audioguide" class="hud-btn primary-btn full-width">
+        <svg id="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <svg id="icon-stop" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="6" y="6" width="12" height="12"></rect>
+        </svg>
+        <span id="audioguide-label">Iniciar Audioguía</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- BARRA INFERIOR: Audio Ambiental & Modo VR -->
+  <footer class="hud-bottom">
+    <div class="audio-control">
+      <button id="btn-mute" class="hud-btn icon-only" title="Activar / Silenciar audio ambiental">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <div class="volume-meta">
+        <span class="audio-label" id="audio-status-label">AUDIO AMBIENTAL: OFF</span>
+        <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.35" />
+      </div>
+    </div>
+
+    <div class="vr-controls">
+      <button id="btn-vr-mode" class="hud-btn vr-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4.5a1 1 0 0 1-.8-.4l-1.9-2.5a1 1 0 0 0-1.6 0l-1.9 2.5a1 1 0 0 1-.8.4H4a2 2 0 0 1-2-2V8z"></path>
+          <circle cx="8" cy="12" r="1.5"></circle>
+          <circle cx="16" cy="12" r="1.5"></circle>
+        </svg>
+        <span>Modo VR</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- BOTÓN FLOTANTE PARA SALIR DEL MODO VR -->
+  <button id="btn-exit-vr" class="exit-vr-btn hidden">✕ Salir de Modo VR</button>
+
+  <!-- MODAL DE CONFIGURACIÓN DE API KEYS -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>CONFIGURACIÓN DE CONEXIÓN</h3>
+        <button id="btn-close-modal" class="close-btn">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Para habilitar el visor 360° real de Google Street View y las respuestas dinámicas de Gemini directamente en GitHub Pages, ingresa tus claves API. Se guardarán únicamente en tu navegador (<code>localStorage</code>).
+      </p>
+
+      <div class="form-group">
+        <label for="input-maps-key">Google Maps JavaScript API Key (Street View & Places)</label>
+        <input type="password" id="input-maps-key" placeholder="AIzaSy..." />
+      </div>
+
+      <div class="form-group">
+        <label for="input-gemini-key">Gemini API Key (Guía IA & Clasificación de Entorno)</label>
+        <input type="password" id="input-gemini-key" placeholder="AIzaSy..." />
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-clear-keys" class="hud-btn">Usar Modo Demo</button>
+        <button id="btn-save-keys" class="hud-btn primary-btn">Guardar y Conectar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIONES HUD -->
+  <div id="hud-toast" class="hud-toast hidden"></div>
+
+  <!-- SCRIPTS -->
+  <script src="js/destinations.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
